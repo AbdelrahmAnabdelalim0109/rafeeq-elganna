@@ -679,27 +679,34 @@
           </button>
         </div>
 
-        <form id="live-sync-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-white p-3.5 rounded-xl border border-emerald-200">
-          <div class="sm:col-span-3">
-            <label class="block text-xs font-bold text-slate-600 mb-1">اسمك في الغرفة</label>
-            <input id="user-name-input" type="text" required placeholder="مثال: عبدالرحمن"
-              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-emerald-500" />
+        <form id="live-sync-form" class="bg-white p-3.5 rounded-xl border border-emerald-200 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسمك في الغرفة</label>
+              <input id="user-name-input" type="text" required placeholder="مثال: عبدالرحمن"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold text-slate-600 mb-1">كود الغرفة المشترك</label>
+              <input id="sync-room-code" type="text" placeholder="مثال: GANNA2026"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono font-bold uppercase focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="sm:col-span-3 flex items-end">
+              <button id="btn-connect-sync" type="submit"
+                class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                انضمام للغرفة
+              </button>
+            </div>
           </div>
-          <div class="sm:col-span-3">
-            <label class="block text-xs font-bold text-slate-600 mb-1">كود الغرفة المشترك</label>
-            <input id="sync-room-code" type="text" placeholder="مثال: GANNA2026"
-              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono font-bold uppercase focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block text-xs font-bold text-slate-600 mb-1">رابط Firebase Realtime DB المجاني</label>
-            <input id="sync-db-url" type="url" placeholder="https://xxxx-default-rtdb.firebaseio.com"
-              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-emerald-500" dir="ltr" />
-          </div>
-          <div class="sm:col-span-2 flex items-end">
-            <button id="btn-connect-sync" type="submit"
-              class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition">
-              تفعيل الربط
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <span class="text-[11px] font-bold text-emerald-700">✓ سيرفر المزامنة مربوط تلقائياً — اكتب اسمك وكود الغرفة فقط</span>
+            <details class="text-[11px] text-slate-500">
+              <summary class="cursor-pointer font-bold hover:text-emerald-700">إعدادات متقدمة (رابط Firebase)</summary>
+              <div class="mt-2 w-full sm:w-80">
+                <input id="sync-db-url" type="url" placeholder="https://rafeeq-elganna-default-rtdb.europe-west1.firebasedatabase.app"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-emerald-500" dir="ltr" />
+              </div>
+            </details>
           </div>
         </form>
 
@@ -869,6 +876,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'rafeeq_elganna_v3';
+      const DEFAULT_DB_URL = 'https://rafeeq-elganna-default-rtdb.europe-west1.firebasedatabase.app';
 
       const DEFAULT_CONFIG = {
         fajrOntime: 30,
@@ -1048,7 +1056,7 @@
               zikrFontSize: parsed.zikrFontSize || 18,
               goals: Object.assign({ memAyahs: 3, revAyahs: 10 }, parsed.goals || {}),
               surahProgress: parsed.surahProgress || {},
-              sync: Object.assign({ enabled: false, dbUrl: '', roomCode: '' }, parsed.sync || {}),
+              sync: Object.assign({ enabled: false, dbUrl: DEFAULT_DB_URL, roomCode: '' }, parsed.sync || {}),
               config: Object.assign({}, DEFAULT_CONFIG, parsed.config || {}),
               days: parsed.days || {},
               friends: Array.isArray(parsed.friends) ? parsed.friends : []
@@ -1061,7 +1069,7 @@
           zikrFontSize: 18,
           goals: { memAyahs: 3, revAyahs: 10 },
           surahProgress: {},
-          sync: { enabled: false, dbUrl: '', roomCode: '' },
+          sync: { enabled: false, dbUrl: DEFAULT_DB_URL, roomCode: '' },
           config: Object.assign({}, DEFAULT_CONFIG),
           days: {},
           friends: []
@@ -1656,6 +1664,7 @@
 
       function startLiveSyncLoop() {
         if (syncPollTimer) clearInterval(syncPollTimer);
+        if (!state.sync.dbUrl) state.sync.dbUrl = DEFAULT_DB_URL;
         if (!state.sync.enabled || !state.sync.dbUrl || !state.sync.roomCode) {
           updateSyncUI('disconnected');
           return;
@@ -2043,7 +2052,7 @@
 
         document.getElementById('user-name-input').value = state.userName;
         document.getElementById('sync-room-code').value = state.sync.roomCode || '';
-        document.getElementById('sync-db-url').value = state.sync.dbUrl || '';
+        document.getElementById('sync-db-url').value = state.sync.dbUrl || DEFAULT_DB_URL;
 
         const levels = [
           { min: 0, title: 'مبادر في الخير', next: 300 },
@@ -2634,12 +2643,12 @@
         e.preventDefault();
         const name = document.getElementById('user-name-input').value.trim() || 'أنا';
         const room = sanitizeRoomCode(document.getElementById('sync-room-code').value);
-        const dbUrl = cleanDbUrl(document.getElementById('sync-db-url').value);
+        const dbUrl = cleanDbUrl(document.getElementById('sync-db-url').value) || DEFAULT_DB_URL;
 
         state.userName = name;
-        if (!room || !dbUrl) {
+        if (!room) {
           saveState();
-          showToast('تم حفظ اسمك — أضف كود الغرفة ورابط Firebase لتفعيل المزامنة التلقائية');
+          showToast('تم حفظ اسمك — اكتب كود الغرفة المشترك (مثلاً GANNA2026) للانضمام للصحبة');
           renderChallengeTab();
           return;
         }
